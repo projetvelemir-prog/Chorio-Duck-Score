@@ -30,7 +30,7 @@
 html, body { height: 100%; background: var(--bg); font-family: 'Nunito Sans', sans-serif; color: var(--text); overflow: hidden; }
 
 /* ── SCREENS ── */
-.screen { height: 100vh; display: none; flex-direction: column; align-items: center; overflow: hidden; }
+.screen { height: 100vh; height: 100dvh; display: none; flex-direction: column; align-items: center; overflow: hidden; }
 .screen.active { display: flex; }
 
 /* ══ INTRO ══ */
@@ -47,7 +47,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Nunito Sans', sa
 .btn-start:active { transform: scale(.97); }
 
 /* ══ QUESTION ══ */
-#s-question { width:100%; height:100vh; display:none; flex-direction:column; padding:0; overflow:hidden; }
+#s-question { width:100%; height:100vh; height:100dvh; display:none; flex-direction:column; padding:0; overflow:hidden; }
 #s-question.active { display:flex; }
 .q-top { flex-shrink:0; padding:18px 20px 10px; max-width:560px; width:100%; margin:0 auto; }
 .q-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 20px 8px; max-width:560px; width:100%; margin:0 auto; }
@@ -165,7 +165,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Nunito Sans', sa
 .modal-close:hover { border-color:var(--accent); color:var(--accent); }
 
 /* ══ RESULT ══ */
-#s-result { width:100%; height:100vh; display:none; flex-direction:column; overflow:hidden; }
+#s-result { width:100%; height:100vh; height:100dvh; display:none; flex-direction:column; overflow:hidden; }
 #s-result.active { display:flex; }
 .result-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:22px 20px 8px; max-width:560px; width:100%; margin:0 auto; animation:fadeUp .5s cubic-bezier(.34,1.2,.64,1); }
 @keyframes fadeUp { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:translateY(0); } }
