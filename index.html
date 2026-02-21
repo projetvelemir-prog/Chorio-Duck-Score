@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Chorio Duck Score</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg:        #f0ede6;
+  --white:     #ffffff;
+  --card:      #faf9f6;
+  --border:    #e2ddd4;
+  --text:      #1a1714;
+  --muted:     #3d3a34;
+  --dim:       #6b6560;
+  --accent:    #d4860f;
+  --acc-lt:    #fdf3e1;
+  --acc-bd:    #f0c878;
+  --blue:      #2a5298;  --blue-lt:  #eef2fb;  --blue-bd:  #a8bce8;
+  --green:     #1a6b32;  --green-lt: #eaf5ec;  --green-bd: #90cfa0;
+  --amber:     #7a4c00;  --amber-lt: #fdf4e3;  --amber-bd: #e0bc60;
+  --red:       #a81e16;  --red-lt:   #fdf0ee;  --red-bd:   #e09890;
+  --shadow:    0 4px 24px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.15);
+}
+
+html, body { height: 100%; background: var(--bg); font-family: 'Nunito Sans', sans-serif; color: var(--text); overflow: hidden; }
+
+/* ── SCREENS ── */
+.screen { height: 100vh; display: none; flex-direction: column; align-items: center; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* ══ INTRO ══ */
+#s-intro { justify-content: center; text-align: center; background: linear-gradient(160deg, #fffdf7 0%, #f0ede6 100%); padding: 28px 24px; gap: 0; }
+.intro-duck { font-size: 60px; display: block; animation: bob 3s ease-in-out infinite; margin-bottom: 10px; filter: drop-shadow(0 8px 16px rgba(212,134,15,.25)); }
+@keyframes bob { 0%,100%{ transform: translateY(0) rotate(-4deg) scale(1); } 50%{ transform: translateY(-10px) rotate(4deg) scale(1.05); } }
+.intro-title { font-family:'Nunito',sans-serif; font-size:28px; font-weight:900; line-height:1.15; }
+.intro-title em { color: var(--accent); font-style: italic; }
+.intro-sub { font-size:15px; color:var(--muted); margin-top:6px; line-height:1.5; max-width:320px; margin-left:auto; margin-right:auto; }
+.intro-chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 10px; }
+.chip { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:5px 14px; font-size:13px; font-weight:600; color:var(--muted); }
+.intro-ref { font-size:12.5px; color:var(--muted); margin-bottom:20px; line-height:1.55; max-width:340px; padding:10px 16px; background:var(--white); border:1px solid var(--border); border-radius:10px; border-left:3px solid var(--acc-bd); text-align:left; }
+.btn-start { background:var(--accent); color:white; font-family:'Nunito',sans-serif; font-size:18px; font-weight:800; border:none; border-radius:14px; padding:18px 48px; cursor:pointer; box-shadow:0 4px 20px rgba(212,134,15,.35); transition:transform .15s; }
+.btn-start:active { transform: scale(.97); }
+
+/* ══ QUESTION ══ */
+#s-question { width:100%; height:100vh; display:none; flex-direction:column; padding:0; overflow:hidden; }
+#s-question.active { display:flex; }
+.q-top { flex-shrink:0; padding:18px 20px 10px; max-width:560px; width:100%; margin:0 auto; }
+.q-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 20px 8px; max-width:560px; width:100%; margin:0 auto; }
+.q-bottom { flex-shrink:0; padding:12px 20px 20px; max-width:560px; width:100%; margin:0 auto; background:var(--bg); box-shadow:0 -2px 12px rgba(0,0,0,.06); }
+
+/* Progress */
+.progress-wrap { width:100%; margin-bottom:14px; }
+.progress-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.prog-label { font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.prog-score { font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; color:var(--accent); }
+.prog-dots { display:flex; gap:6px; }
+.prog-dot { height:6px; border-radius:4px; background:var(--border); flex:1; transition:background .3s, transform .3s; }
+.prog-dot.done    { background: var(--accent); }
+.prog-dot.current { background: var(--acc-bd); transform: scaleY(1.5); }
+
+/* Question card */
+.q-card { background:var(--white); border-radius:20px; box-shadow:var(--shadow-lg); padding:20px 20px 18px; width:100%; animation:slideIn .35s cubic-bezier(.34,1.3,.64,1); margin-bottom:4px; }
+@keyframes slideIn { from{ opacity:0; transform:translateX(40px) scale(.97); } to{ opacity:1; transform:translateX(0) scale(1); } }
+.q-card.exit { animation:slideOut .25s cubic-bezier(.4,0,1,1) forwards; }
+@keyframes slideOut { to{ opacity:0; transform:translateX(-40px) scale(.97); } }
+
+/* Card header */
+.q-header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px; }
+.q-header-left { display:flex; align-items:center; gap:10px; }
+.q-icon-wrap { width:42px; height:42px; border-radius:12px; background:var(--acc-lt); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.q-duck-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:2px; }
+.q-title { font-family:'Nunito',sans-serif; font-size:18px; font-weight:800; line-height:1.2; }
+
+/* Help button */
+.help-btn {
+  width:28px; height:28px; border-radius:50%; border:2px solid var(--acc-bd);
+  background:var(--acc-lt); color:var(--accent);
+  font-family:'Nunito',sans-serif; font-size:14px; font-weight:900;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .18s; margin-top:2px;
+}
+.help-btn:hover { background:var(--accent); color:white; border-color:var(--accent); }
+
+.q-sub { font-size:14px; color:var(--muted); margin:6px 0 14px; line-height:1.45; }
+
+/* Auto-notice */
+.auto-notice { display:flex; align-items:flex-start; gap:10px; background:var(--amber-lt); border:1.5px solid var(--amber-bd); border-radius:12px; padding:11px 14px; margin-bottom:12px; }
+.auto-notice-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+.auto-notice-text { font-size:13px; color:var(--amber); font-weight:600; line-height:1.45; }
+
+/* Option buttons */
+.opt-btn { display:flex; align-items:flex-start; gap:14px; width:100%; background:var(--card); border:2px solid var(--border); border-radius:14px; padding:13px 16px; margin-bottom:8px; cursor:pointer; text-align:left; transition:all .18s; overflow:hidden; }
+.opt-btn:last-child { margin-bottom:0; }
+.opt-btn:hover { border-color:var(--acc-bd); background:var(--acc-lt); transform:translateY(-1px); box-shadow:0 3px 12px rgba(212,134,15,.12); }
+.opt-btn:active { transform:scale(.99); }
+.opt-btn.sel-0 { border-color:var(--blue-bd); background:var(--blue-lt); }
+.opt-btn.sel-1 { border-color:var(--amber-bd); background:var(--amber-lt); }
+.opt-btn.sel-2 { border-color:var(--red-bd); background:var(--red-lt); }
+
+.opt-radio { width:22px; height:22px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; margin-top:2px; position:relative; transition:all .15s; background:var(--white); }
+.opt-btn.sel-0 .opt-radio,
+.opt-btn.sel-1 .opt-radio,
+.opt-btn.sel-2 .opt-radio { border-color:var(--accent); background:var(--accent); }
+.opt-btn.sel-0 .opt-radio::after,
+.opt-btn.sel-1 .opt-radio::after,
+.opt-btn.sel-2 .opt-radio::after { content:''; position:absolute; top:4px; left:4px; width:10px; height:10px; border-radius:50%; background:white; }
+
+.opt-content { flex:1; }
+.opt-pts { font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin-bottom:4px; display:block; }
+.opt-btn.sel-0 .opt-pts { color:var(--blue); }
+.opt-btn.sel-1 .opt-pts { color:var(--amber); }
+.opt-btn.sel-2 .opt-pts { color:var(--red); }
+.opt-text { font-size:14.5px; color:var(--muted); line-height:1.5; }
+.opt-btn.sel-0 .opt-text,
+.opt-btn.sel-1 .opt-text,
+.opt-btn.sel-2 .opt-text { color:var(--text); font-weight:600; }
+
+/* Nav */
+.q-nav { display:flex; gap:10px; width:100%; }
+.btn-back { background:var(--white); border:2px solid var(--border); color:var(--muted); font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; border-radius:12px; padding:14px 20px; cursor:pointer; transition:all .18s; flex-shrink:0; }
+.btn-next { flex:1; background:var(--accent); color:white; font-family:'Nunito',sans-serif; font-size:16px; font-weight:800; border:none; border-radius:12px; padding:14px; cursor:pointer; box-shadow:0 3px 14px rgba(212,134,15,.3); transition:all .18s; opacity:.4; pointer-events:none; }
+.btn-next.enabled { opacity:1; pointer-events:all; }
+.btn-next.enabled:active { transform:scale(.98); }
+
+/* ══ HELP MODAL ══ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.45);
+  display:none; align-items:flex-end; justify-content:center;
+  z-index:200; padding:0;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:var(--white); border-radius:24px 24px 0 0;
+  padding:0 0 32px; width:100%; max-width:560px;
+  max-height:85vh; overflow-y:auto;
+  animation:sheetUp .3s cubic-bezier(.34,1.2,.64,1);
+}
+@keyframes sheetUp { from{ transform:translateY(100%); } to{ transform:translateY(0); } }
+.modal-handle { width:40px; height:4px; background:var(--border); border-radius:4px; margin:14px auto 0; }
+.modal-header { padding:16px 22px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.modal-icon { font-size:26px; }
+.modal-title { font-family:'Nunito',sans-serif; font-size:18px; font-weight:800; }
+.modal-body { padding:16px 22px; }
+.modal-section { margin-bottom:18px; }
+.modal-section:last-child { margin-bottom:0; }
+.modal-section-title { font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--accent); margin-bottom:8px; }
+.modal-text { font-size:14.5px; color:var(--muted); line-height:1.6; }
+.modal-text strong { color:var(--text); }
+.modal-tip { display:flex; gap:10px; align-items:flex-start; background:var(--acc-lt); border-radius:10px; padding:11px 14px; margin-top:10px; }
+.modal-tip-icon { font-size:16px; flex-shrink:0; }
+.modal-tip-text { font-size:13.5px; color:var(--amber); font-weight:600; line-height:1.45; }
+.modal-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+.modal-table th { background:var(--bg); font-weight:700; padding:7px 10px; text-align:left; border-bottom:2px solid var(--border); color:var(--muted); }
+.modal-table td { padding:8px 10px; border-bottom:1px solid var(--border); color:var(--muted); vertical-align:top; }
+.modal-table tr:last-child td { border-bottom:none; }
+.modal-table .sc0 { color:var(--blue); font-weight:700; }
+.modal-table .sc1 { color:var(--amber); font-weight:700; }
+.modal-table .sc2 { color:var(--red); font-weight:700; }
+.modal-close { display:block; width:calc(100% - 44px); margin:8px 22px 0; padding:14px; background:var(--bg); border:2px solid var(--border); border-radius:12px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; color:var(--muted); cursor:pointer; text-align:center; }
+.modal-close:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ══ RESULT ══ */
+#s-result { width:100%; height:100vh; display:none; flex-direction:column; overflow:hidden; }
+#s-result.active { display:flex; }
+.result-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:22px 20px 8px; max-width:560px; width:100%; margin:0 auto; animation:fadeUp .5s cubic-bezier(.34,1.2,.64,1); }
+@keyframes fadeUp { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:translateY(0); } }
+.result-bottom { flex-shrink:0; padding:12px 20px 20px; max-width:560px; width:100%; margin:0 auto; background:var(--bg); box-shadow:0 -2px 12px rgba(0,0,0,.06); }
+.result-card { background:var(--white); border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden; margin-bottom:14px; }
+.result-header { padding:24px 24px 20px; text-align:center; border-bottom:1px solid var(--border); }
+.result-duck { font-size:48px; display:block; margin-bottom:8px; }
+.result-score-wrap { display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:10px; }
+.result-score-num { font-family:'Nunito',sans-serif; font-size:72px; font-weight:900; line-height:1; }
+.result-score-den { font-family:'Nunito',sans-serif; font-size:28px; font-weight:700; color:var(--dim); padding-bottom:8px; }
+.result-verdict { font-family:'Nunito',sans-serif; font-size:20px; font-weight:800; padding:10px 24px; border-radius:40px; display:inline-block; margin-bottom:8px; }
+.result-verdict.low    { background:var(--green-lt); color:var(--green); }
+.result-verdict.mod    { background:var(--amber-lt); color:var(--amber); }
+.result-verdict.urgent { background:var(--red-lt);   color:var(--red);   }
+.result-msg { font-size:15px; color:var(--muted); line-height:1.55; max-width:380px; margin:8px auto 0; }
+.result-rows { padding:4px 0; }
+.result-row { display:flex; align-items:center; gap:12px; padding:13px 20px; border-bottom:1px solid var(--border); }
+.result-row:last-child { border-bottom:none; }
+.rr-icon { font-size:18px; flex-shrink:0; width:26px; text-align:center; }
+.rr-body { flex:1; }
+.rr-label { font-size:14px; font-weight:600; color:var(--text); }
+.rr-auto { font-size:11.5px; color:var(--amber); font-weight:600; margin-top:1px; }
+.rr-score { font-family:'Nunito',sans-serif; font-weight:800; font-size:15px; padding:3px 12px; border-radius:20px; flex-shrink:0; }
+.rr-score.s0 { background:var(--border); color:var(--dim); }
+.rr-score.s1 { background:var(--amber-lt); color:var(--amber); }
+.rr-score.s2 { background:var(--red-lt); color:var(--red); }
+.urgent-alert { background:var(--red-lt); border:2px solid var(--red-bd); border-radius:16px; padding:18px 20px; margin-bottom:14px; display:none; }
+.urgent-alert.show { display:block; }
+.ua-title { font-family:'Nunito',sans-serif; font-size:16px; font-weight:800; color:var(--red); margin-bottom:8px; }
+.ua-text { font-size:14.5px; color:#4a1510; line-height:1.6; }
+.btn-restart { width:100%; background:var(--white); border:2px solid var(--border); color:var(--muted); font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; border-radius:14px; padding:16px; cursor:pointer; transition:all .18s; }
+.btn-restart:hover { border-color:var(--accent); color:var(--accent); }
+.result-foot { font-size:12.5px; color:var(--dim); text-align:center; line-height:1.65; padding:12px 8px 4px; }
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div class="screen active" id="s-intro">
+  <span class="intro-duck">🦆</span>
+  <div class="intro-title"><em>Chorio Duck</em><br>Score</div>
+  <div class="intro-sub">CTG-based scoring tool for peripartum chorioamnionitis. 5 items, score /10.</div>
+  <div class="intro-chips">
+    <span class="chip">📋 5 questions</span>
+    <span class="chip">⏱ &lt; 2 min</span>
+    <span class="chip">🏥 Bedside use</span>
+  </div>
+  <div class="intro-ref">
+    📄 Chandraharan E, Bolten M. <em>Recognition of Chorioamnionitis on the Cardiotocograph (CTG): The role of the "Chorio Duck Score".</em><br>
+    Eur J Med Health Sci. 2024;6(1). doi:10.24018/ejmed.2024.6.1.1994
+  </div>
+  <button class="btn-start" onclick="startQuiz()">Start Assessment →</button>
+</div>
+
+<!-- ══ QUESTION ══ -->
+<div class="screen" id="s-question">
+  <div class="q-top">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="prog-label" id="progLabel">Question 1 of 5</span>
+        <span class="prog-score" id="progScore">Score: 0 / 10</span>
+      </div>
+      <div class="prog-dots" id="progDots"></div>
+    </div>
+  </div>
+  <div class="q-scroll">
+    <div class="q-card" id="qCard"></div>
+  </div>
+  <div class="q-bottom">
+    <div class="q-nav">
+      <button class="btn-back" id="btnBack" onclick="goBack()">← Back</button>
+      <button class="btn-next" id="btnNext" onclick="goNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HELP MODAL ══ -->
+<div class="modal-overlay" id="helpModal" onclick="closeHelp(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-icon" id="modalIcon">📈</span>
+      <span class="modal-title" id="modalTitle">Help</span>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="screen" id="s-result">
+  <div class="result-scroll">
+    <div class="result-card">
+      <div class="result-header">
+        <span class="result-duck" id="resDuck">🦆</span>
+        <div class="result-score-wrap">
+          <span class="result-score-num" id="resNum">0</span>
+          <span class="result-score-den">/10</span>
+        </div>
+        <div class="result-verdict low" id="resVerdict">Low Risk</div>
+        <div class="result-msg" id="resMsg"></div>
+      </div>
+      <div class="result-rows" id="resRows"></div>
+    </div>
+    <div class="urgent-alert" id="urgentAlert">
+      <div class="ua-title">⚠ Urgent action required</div>
+      <div class="ua-text">
+        Review full clinical picture (parity, cervical dilatation, meconium). If vaginal birth is not imminent,
+        <strong>expedite delivery by emergency caesarean section</strong> — do not continue uterine contractions.<br><br>
+        FIRS + hypoxic stress (uterine contractions) increases neurological injury risk up to <strong>78-fold</strong>.
+      </div>
+    </div>
+    <div class="result-foot">
+      Chorioamnionitis is a <em>fetal disease</em> — maternal signs (tachycardia, pyrexia) may be absent until very late.<br>
+      Only 30% had maternal signs at time of poor perinatal outcome in medico-legal series.<br>
+      Chandraharan &amp; Bolten · <em>Eur J Med Health Sci.</em> 2024;6(1)
+    </div>
+  </div>
+  <div class="result-bottom">
+    <button class="btn-restart" onclick="restart()">↺ New assessment</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  HELP CONTENT — drawn directly from Table II & article text
+// ─────────────────────────────────────────────────────────────
+const HELP = {
+  baseline: {
+    icon: '📈', title: 'Baseline FHR — Clinical Guide',
+    body: `
+      <div class="modal-section">
+        <div class="modal-section-title">The 110–160 bpm range is misleading</div>
+        <div class="modal-text">
+          International guidelines define normal baseline FHR as 110–160 bpm. But this wide range <strong>does not account for gestational age</strong> — a critical oversight at term.<br><br>
+          From 37 weeks onwards, the parasympathetic nervous system matures progressively, exerting an increasingly strong inhibitory effect on the fetal heart. The baseline FHR naturally slows as pregnancy advances:
+        </div>
+        <table class="modal-table" style="margin-top:10px">
+          <tr><th>Gestational age</th><th>Expected baseline FHR</th></tr>
+          <tr><td>37–38 weeks</td><td>Upper range — 140–160 bpm</td></tr>
+          <tr><td>40 weeks</td><td>Below 150 bpm</td></tr>
+          <tr><td>41 weeks</td><td>Below 140 bpm</td></tr>
+        </table>
+        <div class="modal-tip" style="margin-top:10px">
+          <span class="modal-tip-icon">🔑</span>
+          <span class="modal-tip-text">A baseline of 150 bpm at 41 weeks may fall within "normal" limits — yet be significantly elevated for that gestational age.</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Higher than expected = warning sign</div>
+        <div class="modal-text">
+          A baseline FHR <strong>higher than expected for gestational age</strong> should not be dismissed simply because it falls within 110–160 bpm.
+          It may indicate the fetus is already under stress, compensating through catecholamine release — the fetal equivalent of an adrenaline response.<br><br>
+          The two main causes of this pre-existing stress are:
+        </div>
+        <table class="modal-table" style="margin-top:8px">
+          <tr><td>🔵</td><td>Chronic fetal hypoxia</td></tr>
+          <tr><td>🟠</td><td>Chorioamnionitis (intrauterine infection/inflammation)</td></tr>
+        </table>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Why chorioamnionitis is missed</div>
+        <div class="modal-text">
+          A 1°C rise in fetal temperature increases the baseline FHR by ~10 bpm. In the Sukumaran study,
+          <strong>100% of histologically confirmed chorioamnionitis cases</strong> showed a >10% increase in baseline —
+          yet <strong>43% never reached 160 bpm</strong> and would be classified as "normal" by standard guidelines.
+        </div>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">⚠️</span>
+          <span class="modal-tip-text">Always compare to the opening baseline of this recording and to what is physiologically expected for the gestational age — not to an absolute threshold.</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring criteria (Table II)</div>
+        <table class="modal-table">
+          <tr><th>Score</th><th>Criteria</th></tr>
+          <tr><td class="sc0">0</td><td>Appropriate for GA — no increase from start of recording</td></tr>
+          <tr><td class="sc1">1</td><td>&lt;10% increase from start of recording</td></tr>
+          <tr><td class="sc2">2</td><td>≥10% increase (inappropriate for GA), OR any increase + absent cycling / ZigZag / sinusoidal, OR progressive reduction in baseline FHR</td></tr>
+        </table>
+      </div>`
+  },
+  neuro: {
+    icon: '🧠', title: 'Neuroinflammation Signs — Clinical Guide',
+    body: `
+      <div class="modal-section">
+        <div class="modal-section-title">Why it matters</div>
+        <div class="modal-text">
+          Once bacteria cross the fetal blood-brain barrier (BBB), neuroinflammation begins. The increased metabolic rate of neurons results in
+          <strong>loss of fetal sleep cycling</strong> and <strong>autonomic instability</strong> — visible as ZigZag pattern and sinusoidal patterns.
+          These features are <strong>absent from most standard CTG guidelines</strong>.
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">What to look for</div>
+        <div class="modal-text">
+          <strong>ZigZag pattern:</strong> excessive oscillation of the FHR signal with a bandwidth exceeding 25 bpm. Represents acute fetal stress responses linked to autonomic instability from neuroinflammation.<br><br>
+          <strong>Absent cycling:</strong> loss of alternation between active and quiet sleep phases. Normal cycling period is typically 20–40 min; absence &gt;20 min at elevated baseline is abnormal.<br><br>
+          <strong>Sinusoidal pattern:</strong> smooth, wave-like regular oscillation at 2–5 cycles/min — no accelerations.
+        </div>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">💡</span>
+          <span class="modal-tip-text">Absent cycling is associated with intrapartum pyrexia and lower Apgar scores even in the absence of other features (Pereira et al., 2022).</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring criteria (Table II)</div>
+        <table class="modal-table">
+          <tr><th>Score</th><th>Criteria</th></tr>
+          <tr><td class="sc0">0</td><td>Variability 5–25 bpm. Cycling present. No sinusoidal pattern.</td></tr>
+          <tr><td class="sc1">1</td><td>ZigZag pattern (bandwidth &gt;25 bpm) &lt;2 min, OR cycling absent &gt;50 min, OR sinusoidal &lt;20 min at higher baseline without accelerations</td></tr>
+          <tr><td class="sc2">2</td><td>ZigZag pattern (bandwidth &gt;25 bpm) &gt;2 min or recurrent, OR cycling absent at higher baseline &gt;20 min, OR sinusoidal &gt;20 min</td></tr>
+        </table>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">⚠️</span>
+          <span class="modal-tip-text">Note: Score 1 requires cycling absent &gt;50 min (not &lt;50 min). Score 2 requires absent cycling &gt;20 min specifically at an elevated baseline.</span>
+        </div>
+      </div>`
+  },
+  meconium: {
+    icon: '🟤', title: 'Meconium-Stained Liquor — Clinical Guide',
+    body: `
+      <div class="modal-section">
+        <div class="modal-section-title">Why it matters</div>
+        <div class="modal-text">
+          Meconium <strong>blunts macrophage protection</strong> in amniotic fluid and accelerates growth of E. coli and GBS.
+          Even <strong>"thin" or "light" meconium</strong> is associated with fetal infection — classifying meconium as "non-significant" is dangerous.
+          Galli et al. found meconium in 38% of chorioamnionitis cases vs ~2% of controls.
+        </div>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">⚠️</span>
+          <span class="modal-tip-text">Meconium + FHR &gt;160 bpm increases the likelihood of fetal infection 51-fold (Blot et al.).</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring logic</div>
+        <div class="modal-text">
+          Score depends on <strong>context</strong>: meconium alone in an otherwise normal CTG scores 1.
+          If already combined with elevated baseline FHR (item 1 ≥1) and/or neuroinflammation signs (item 2 ≥1), the score is <strong>automatically 2</strong> — this is the Table II criterion.
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring criteria (Table II)</div>
+        <table class="modal-table">
+          <tr><th>Score</th><th>Criteria</th></tr>
+          <tr><td class="sc0">0</td><td>Absent — clear liquor</td></tr>
+          <tr><td class="sc1">1</td><td>Present with normal CTG features</td></tr>
+          <tr><td class="sc2">2</td><td>Present with increased baseline FHR and/or features of neuroinflammation</td></tr>
+        </table>
+      </div>`
+  },
+  myometrial: {
+    icon: '🔄', title: 'Myometrial Irritability — Clinical Guide',
+    body: `
+      <div class="modal-section">
+        <div class="modal-section-title">Why it matters</div>
+        <div class="modal-text">
+          Myometrial irritability — visible as uterine hyperactivity on the tocograph — was found in <strong>91% of histologically confirmed chorioamnionitis</strong> cases (Sukumaran et al.).
+          It reflects the inflammatory response in the uterine muscle and is an early, specific marker.
+        </div>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">💡</span>
+          <span class="modal-tip-text">Hyperactivity here means increased frequency, duration, or strength of contractions beyond normal labour pattern — not necessarily hyperstimulation.</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring logic</div>
+        <div class="modal-text">
+          Like meconium, the score depends on context. Irritability with an otherwise normal CTG = 1. Irritability combined with
+          elevated baseline FHR, meconium, or neuroinflammation signs (items 1, 2, or 3 ≥1) = <strong>automatically 2</strong>.
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring criteria (Table II)</div>
+        <table class="modal-table">
+          <tr><th>Score</th><th>Criteria</th></tr>
+          <tr><td class="sc0">0</td><td>Absent — no uterine hyperactivity</td></tr>
+          <tr><td class="sc1">1</td><td>Present with no CTG abnormalities</td></tr>
+          <tr><td class="sc2">2</td><td>Present with increased baseline FHR, or presence of meconium, or features of neuroinflammation</td></tr>
+        </table>
+      </div>`
+  },
+  maternal: {
+    icon: '🌡️', title: 'Maternal Parameters — Clinical Guide',
+    body: `
+      <div class="modal-section">
+        <div class="modal-section-title">Critical warning</div>
+        <div class="modal-text">
+          <strong>Chorioamnionitis is a fetal disease.</strong> Maternal signs appear only when bacterial toxins and inflammatory cytokines
+          spill over into the maternal bloodstream — which happens very late. In the medico-legal series,
+          <strong>only 30% of mothers had tachycardia or pyrexia</strong> at the time of poor perinatal outcome.
+        </div>
+        <div class="modal-tip">
+          <span class="modal-tip-icon">🚨</span>
+          <span class="modal-tip-text">Do NOT wait for maternal signs before acting. A score ≥5 based on fetal CTG features alone warrants urgent review, even with normal maternal observations.</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Why it appears last</div>
+        <div class="modal-text">
+          In ascending infections (bacteria entering from below through the cervix), the fetus is affected first.
+          Maternal pyrexia and tachycardia are <strong>late signs</strong> that reflect systemic spill-over — hence the "large banner: I am a Duck" analogy.
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Scoring criteria (Table II)</div>
+        <table class="modal-table">
+          <tr><th>Score</th><th>Criteria</th></tr>
+          <tr><td class="sc0">0</td><td>No evidence of maternal tachycardia or pyrexia</td></tr>
+          <tr><td class="sc1">1</td><td>Maternal tachycardia without pyrexia</td></tr>
+          <tr><td class="sc2">2</td><td>Presence of maternal pyrexia (with or without tachycardia)</td></tr>
+        </table>
+      </div>`
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+//  SCORE PARAMETERS — exactly matching Table II
+// ─────────────────────────────────────────────────────────────
+const PARAMS = [
+  {
+    id: 'baseline', icon: '📈',
+    duck: 'Walks like a duck',
+    title: 'Baseline Fetal Heart Rate',
+    sub: 'Has the baseline FHR increased compared to the start of the recording?',
+    type: 'standard',
+    opts: [
+      { rawScore:0, label:'Normal',                text:'Appropriate for GA — no increase from start of recording.' },
+      { rawScore:1, label:'Mildly raised',          text:'< 10% increase from start of recording.' },
+      { rawScore:2, label:'Significantly raised',   text:'≥ 10% increase (inappropriate for GA), OR any increase + absent cycling / ZigZag / sinusoidal, OR progressive reduction in baseline FHR.' }
+    ]
+  },
+  {
+    id: 'neuro', icon: '🧠',
+    duck: 'Quacks like a duck',
+    title: 'Neuroinflammation Signs',
+    sub: 'Are there signs of autonomic instability on the CTG?',
+    type: 'standard',
+    opts: [
+      { rawScore:0, label:'Normal',      text:'Variability 5–25 bpm. Cycling present. No sinusoidal pattern.' },
+      { rawScore:1, label:'Mild',        text:'ZigZag pattern (bandwidth > 25 bpm) lasting < 2 min, OR cycling absent > 50 min, OR sinusoidal pattern < 20 min at higher baseline without accelerations.' },
+      { rawScore:2, label:'Significant', text:'ZigZag pattern (bandwidth > 25 bpm) lasting > 2 min or recurrent episodes, OR cycling absent at higher baseline > 20 min, OR sinusoidal pattern > 20 min.' }
+    ]
+  },
+  {
+    id: 'meconium', icon: '🟤',
+    duck: 'Looks like a duck',
+    title: 'Meconium-Stained Liquor',
+    sub: 'Is meconium present in the amniotic fluid?',
+    type: 'smart',
+    opts: [
+      { rawScore:0, label:'No — clear liquor',      text:'Amniotic fluid is clear.' },
+      { rawScore:1, label:'Yes — meconium present', text:'Meconium detected in amniotic fluid.' }
+    ],
+    autoEscalate: {
+      condition: () => (rawAnswers.baseline ?? 0) >= 1 || (rawAnswers.neuro ?? 0) >= 1,
+      notice: 'Score auto-upgraded to 2/2 — meconium combined with elevated FHR or neuroinflammation signs already confirmed (Table II criterion).'
+    }
+  },
+  {
+    id: 'myometrial', icon: '🔄',
+    duck: 'Behaves like a duck',
+    title: 'Myometrial Irritability',
+    sub: 'Is there uterine hyperactivity visible on the tocograph?',
+    type: 'smart',
+    opts: [
+      { rawScore:0, label:'No — absent',    text:'No uterine hyperactivity on tocograph.' },
+      { rawScore:1, label:'Yes — present',  text:'Uterine hyperactivity detected.' }
+    ],
+    autoEscalate: {
+      condition: () => (rawAnswers.baseline ?? 0) >= 1 || (rawAnswers.neuro ?? 0) >= 1 || (rawAnswers.meconium ?? 0) >= 1,
+      notice: 'Score auto-upgraded to 2/2 — irritability combined with elevated FHR, neuroinflammation, or meconium already confirmed (Table II criterion).'
+    }
+  },
+  {
+    id: 'maternal', icon: '🌡️',
+    duck: 'Large banner: I am a Duck',
+    title: 'Maternal Parameters',
+    sub: 'Are there maternal signs of infection? (often absent until very late)',
+    type: 'standard',
+    warningNote: '⚠ Do not wait for maternal signs — only 30% had tachycardia/pyrexia at time of poor perinatal outcome.',
+    opts: [
+      { rawScore:0, label:'Normal',             text:'No maternal tachycardia. Temperature normal.' },
+      { rawScore:1, label:'Tachycardia only',   text:'Maternal heart rate elevated — temperature still normal.' },
+      { rawScore:2, label:'Pyrexia present',    text:'Maternal temperature elevated (with or without tachycardia).' }
+    ]
+  }
+];
+
+const rawAnswers = { baseline:null, neuro:null, meconium:null, myometrial:null, maternal:null };
+let current = 0;
+
+function computeScore(param, optionIndex) {
+  if (optionIndex === null) return 0;
+  const raw = param.opts[optionIndex].rawScore;
+  if (param.type === 'smart' && raw >= 1 && param.autoEscalate.condition()) return 2;
+  return raw;
+}
+
+function totalScore() {
+  return PARAMS.reduce((sum, p) => sum + computeScore(p, rawAnswers[p.id]), 0);
+}
+
+// ── Navigation ──
+function startQuiz() {
+  current = 0;
+  Object.keys(rawAnswers).forEach(k => rawAnswers[k] = null);
+  showScreen('s-question');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const zone = document.querySelector('#' + id + ' .q-scroll, #' + id + ' .result-scroll');
+  if (zone) zone.scrollTop = 0;
+}
+
+function goNext() {
+  const p = PARAMS[current];
+  if (rawAnswers[p.id] === null) return;
+  if (current < PARAMS.length - 1) {
+    animateCard(() => { current++; renderQuestion(); });
+  } else { showResult(); }
+}
+
+function goBack() {
+  if (current === 0) { showScreen('s-intro'); return; }
+  animateCard(() => { current--; renderQuestion(); });
+}
+
+function animateCard(cb) {
+  const card = document.getElementById('qCard');
+  card.classList.add('exit');
+  setTimeout(() => { card.classList.remove('exit'); cb(); }, 220);
+}
+
+// ── Render question ──
+function renderQuestion() {
+  const p   = PARAMS[current];
+  const sel = rawAnswers[p.id];
+  const tot = totalScore();
+
+  document.getElementById('progLabel').textContent  = `Question ${current + 1} of 5`;
+  document.getElementById('progScore').textContent  = `Score: ${tot} / 10`;
+  document.getElementById('progDots').innerHTML = PARAMS.map((_,i) => {
+    const cls = i < current ? 'done' : i === current ? 'current' : '';
+    return `<div class="prog-dot ${cls}"></div>`;
+  }).join('');
+
+  const willEscalate = p.type === 'smart' && sel === 1 && p.autoEscalate.condition();
+
+  const noticeHtml = willEscalate
+    ? `<div class="auto-notice"><span class="auto-notice-icon">🔁</span><span class="auto-notice-text">${p.autoEscalate.notice}</span></div>` : '';
+
+  const warnHtml = p.warningNote
+    ? `<div class="auto-notice" style="background:var(--acc-lt);border-color:var(--acc-bd)"><span class="auto-notice-icon">⚠️</span><span class="auto-notice-text" style="color:var(--amber)">${p.warningNote}</span></div>` : '';
+
+  const optsHtml = p.opts.map((o, i) => {
+    const sc = sel === i ? `sel-${Math.min(o.rawScore, 1)}` : '';
+    let ptsLabel;
+    if (p.type === 'smart') {
+      ptsLabel = o.rawScore === 0 ? '0 pt' : (willEscalate ? '2 pts ↑ auto' : '1–2 pts');
+    } else {
+      ptsLabel = ['0 pt','1 pt','2 pts'][o.rawScore];
+    }
+    return `<button class="opt-btn ${sc}" onclick="selectOpt(${i})">
+      <span class="opt-radio"></span>
+      <div class="opt-content">
+        <span class="opt-pts">${ptsLabel} — ${o.label}</span>
+        <div class="opt-text">${o.text}</div>
+      </div>
+    </button>`;
+  }).join('');
+
+  document.getElementById('qCard').innerHTML = `
+    <div class="q-header">
+      <div class="q-header-left">
+        <div class="q-icon-wrap">${p.icon}</div>
+        <div>
+          <div class="q-duck-tag">🦆 ${p.duck}</div>
+          <div class="q-title">${p.title}</div>
+        </div>
+      </div>
+      <button class="help-btn" onclick="openHelp('${p.id}')" title="Clinical guidance">?</button>
+    </div>
+    <div class="q-sub">${p.sub}</div>
+    ${warnHtml}${noticeHtml}
+    ${optsHtml}
+  `;
+
+  document.getElementById('btnBack').style.display = current === 0 ? 'none' : 'block';
+  const btnNext = document.getElementById('btnNext');
+  btnNext.textContent = current === PARAMS.length - 1 ? 'See Results →' : 'Next →';
+  btnNext.classList.toggle('enabled', sel !== null);
+}
+
+function selectOpt(i) {
+  rawAnswers[PARAMS[current].id] = i;
+  renderQuestion();
+  setTimeout(() => {
+    const btn = document.getElementById('btnNext');
+    btn.classList.add('enabled');
+    btn.style.transform = 'scale(1.03)';
+    setTimeout(() => btn.style.transform = '', 150);
+  }, 80);
+}
+
+// ── Help modal ──
+function openHelp(paramId) {
+  const h = HELP[paramId];
+  document.getElementById('modalIcon').textContent  = h.icon;
+  document.getElementById('modalTitle').textContent = h.title;
+  document.getElementById('modalBody').innerHTML    = h.body;
+  document.getElementById('helpModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('helpModal').classList.remove('open');
+}
+function closeHelp(e) {
+  if (e.target === document.getElementById('helpModal')) closeModal();
+}
+
+// ── Result ──
+function showResult() {
+  const total = totalScore();
+  showScreen('s-result');
+
+  const numEl   = document.getElementById('resNum');
+  const vEl     = document.getElementById('resVerdict');
+  const msgEl   = document.getElementById('resMsg');
+  const duckEl  = document.getElementById('resDuck');
+  const alertEl = document.getElementById('urgentAlert');
+
+  numEl.textContent = total;
+  numEl.style.color = total >= 5 ? 'var(--red)' : total >= 3 ? 'var(--amber)' : 'var(--green)';
+
+  if (total >= 5) {
+    vEl.className = 'result-verdict urgent'; vEl.textContent = '⚠ Urgent — Score ≥ 5';
+    msgEl.textContent = 'High probability of peripartum chorioamnionitis. Urgent clinical review required. Do not continue uterine contractions.';
+    duckEl.textContent = '🚨'; alertEl.classList.add('show');
+  } else if (total >= 3) {
+    vEl.className = 'result-verdict mod'; vEl.textContent = '⚡ Moderate — Watchful';
+    msgEl.textContent = 'Enhanced CTG surveillance warranted. Reassess frequently. Consider chorioamnionitis in the differential.';
+    duckEl.textContent = '⚠️'; alertEl.classList.remove('show');
+  } else {
+    vEl.className = 'result-verdict low'; vEl.textContent = '✓ Low Risk';
+    msgEl.textContent = 'Low probability of chorioamnionitis at this time. Continue standard monitoring and reassess if clinical picture changes.';
+    duckEl.textContent = '🦆'; alertEl.classList.remove('show');
+  }
+
+  document.getElementById('resRows').innerHTML = PARAMS.map(p => {
+    const raw  = rawAnswers[p.id] ?? 0;
+    const comp = computeScore(p, rawAnswers[p.id]);
+    const scClass = comp === 0 ? 's0' : comp === 1 ? 's1' : 's2';
+    const rawScore = p.opts[raw]?.rawScore ?? 0;
+    const autoFlag = comp > rawScore
+      ? `<div class="rr-auto">↑ Auto-upgraded from ${rawScore}/2</div>` : '';
+    return `<div class="result-row">
+      <span class="rr-icon">${p.icon}</span>
+      <div class="rr-body"><div class="rr-label">${p.title}</div>${autoFlag}</div>
+      <span class="rr-score ${scClass}">${comp} / 2</span>
+    </div>`;
+  }).join('');
+}
+
+function restart() { startQuiz(); }
+</script>
+</body>
+</html>
